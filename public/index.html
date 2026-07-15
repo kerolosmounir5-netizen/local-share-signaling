@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>Local Share Pro</title>
+  <style>
+    :root{--bg:#090b12;--panel:#111827cc;--line:#ffffff12;--text:#e5e7eb;--muted:#94a3b8;--primary:#6366f1;--good:#10b981;--bad:#ef4444;--warn:#f59e0b}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 10%,#312e8138,transparent 32%),radial-gradient(circle at 90% 90%,#1d4ed82a,transparent 30%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}.app{max-width:1380px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #0006;backdrop-filter:blur(18px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin-bottom:18px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#6366f1,#2563eb);font-weight:900}.brand h1{margin:0;font-size:20px}.brand small{color:var(--muted)}.status{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#0003;border:1px solid var(--line);border-radius:10px}.dot{width:9px;height:9px;border-radius:50%;background:#64748b}.dot.connecting{background:var(--warn);animation:pulse 1.2s infinite}.dot.connected{background:var(--good);animation:pulse 1.2s infinite}.dot.error{background:var(--bad)}@keyframes pulse{50%{opacity:.4;transform:scale(1.35)}}main{display:grid;grid-template-columns:minmax(290px,.85fr) minmax(0,1.65fr);gap:18px}.panel{padding:22px;min-height:420px}.center{text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.icon{font-size:45px;margin-bottom:10px}h2{margin:0 0 8px;font-size:21px}.sub{color:var(--muted);line-height:1.75;font-size:14px;max-width:520px}.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:11px;padding:11px 16px;background:var(--primary);color:white;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#ffffff0d;border:1px solid var(--line);color:var(--text)}button.danger{background:#ef444426;color:#fecaca;border:1px solid #ef444438}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}.qr{display:inline-block;background:white;padding:12px;border-radius:14px;margin:12px}.qr canvas{display:block}.url{direction:ltr;text-align:left;word-break:break-all;background:#0004;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px;max-width:100%}.error{margin-top:12px;color:#fecaca;background:#ef444421;border:1px solid #ef444438;padding:10px;border-radius:10px}.drop{min-height:250px;border:2px dashed #334155;border-radius:15px;display:grid;place-items:center;text-align:center;padding:24px;transition:.2s}.drop.disabled{opacity:.45}.drop.drag{border-color:var(--primary);background:#6366f11c}.queue{margin-top:16px;display:flex;flex-direction:column;gap:9px}.item{padding:14px;border:1px solid var(--line);border-radius:12px;background:#ffffff05}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.meta{color:var(--muted);font-size:12px;margin-top:7px}.bar{height:7px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:linear-gradient(90deg,#6366f1,#3b82f6);transition:width .2s}.tools{display:flex;gap:7px;margin-top:10px}.tools button{padding:7px 10px;font-size:12px;background:#ffffff0d;border:1px solid var(--line)}input[type=file]{display:none}.good{color:#6ee7b7}.bad{color:#fca5a5}.warn{color:#fcd34d}@media(max-width:850px){.app{padding:10px}main{grid-template-columns:1fr}.panel{min-height:330px;padding:16px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="card">
+    <div class="brand"><div class="logo">↗</div><div><h1>LOCAL SHARE PRO</h1><small>مسح QR مرة واحدة واتصال WebRTC مباشر</small></div></div>
+    <div class="status"><span id="dot" class="dot"></span><span id="status">جاهز</span></div>
+  </header>
+  <main>
+    <section class="card panel center">
+      <div id="idle"><div class="icon">💻</div><h2>ابدأ من الكمبيوتر</h2><p class="sub">اضغط الزر، ثم امسح رمز QR بكاميرا الهاتف العادية. سيفتح الهاتف الرابط ويتصل تلقائيًا.</p><button id="start">تشغيل على الكمبيوتر</button></div>
+      <div id="host" class="hidden"><h2>امسح الرمز بالهاتف</h2><p class="sub">لا تحتاج إلى QR عكسي.</p><div class="qr"><canvas id="qr" width="240" height="240"></canvas></div><div id="joinUrl" class="url"></div><div class="actions"><button id="copy" class="secondary">نسخ الرابط</button><button id="cancel" class="danger">إلغاء</button></div></div>
+      <div id="joining" class="hidden"><div class="icon">📱</div><h2>جاري الاتصال</h2><p class="sub">اترك الصفحة مفتوحة حتى تظهر حالة متصل.</p></div>
+      <div id="connected" class="hidden"><div class="icon">✅</div><h2>تم الاتصال</h2><p class="sub">يمكن الآن إرسال الملفات من أي من الجهازين.</p><button id="disconnect" class="danger">قطع الاتصال</button></div>
+      <div id="error" class="error hidden"></div>
+    </section>
+    <section class="card panel">
+      <div id="drop" class="drop disabled"><div><div class="icon">☁️</div><h2>إرسال الملفات</h2><p id="dropText" class="sub">اتصل بجهاز آخر أولًا</p><div class="actions"><button id="files" disabled>اختيار ملفات</button><button id="folder" class="secondary" disabled>اختيار مجلد</button></div><input id="fileInput" type="file" multiple><input id="folderInput" type="file" multiple webkitdirectory></div></div>
+      <div id="queue" class="queue"><p id="empty" class="sub" style="text-align:center">لا توجد عمليات نقل.</p></div>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const WS_URL = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
+  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const CHUNK = 64 * 1024, HIGH = 512 * 1024, LOW = 64 * 1024;
+  const S = { role:null, socket:null, peer:null, channel:null, pending:[], outgoing:new Map(), incoming:new Map(), transfers:new Map() };
+  const $ = id => document.getElementById(id);
+  const E = { idle:$('idle'),host:$('host'),joining:$('joining'),connected:$('connected'),error:$('error'),dot:$('dot'),status:$('status'),start:$('start'),qr:$('qr'),joinUrl:$('joinUrl'),copy:$('copy'),cancel:$('cancel'),disconnect:$('disconnect'),drop:$('drop'),dropText:$('dropText'),files:$('files'),folder:$('folder'),fileInput:$('fileInput'),folderInput:$('folderInput'),queue:$('queue'),empty:$('empty') };
+
+  const id = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2);
+  const views = [E.idle,E.host,E.joining,E.connected];
+  function show(v){ views.forEach(x=>x.classList.add('hidden')); v.classList.remove('hidden'); }
+  function status(kind,text){ E.dot.className='dot'+(kind?' '+kind:''); E.status.textContent=text; }
+  function fail(msg){ E.error.textContent=msg; E.error.classList.remove('hidden'); status('error','خطأ'); }
+  function clearError(){ E.error.classList.add('hidden'); E.error.textContent=''; }
+  function enableFiles(ok){ E.drop.classList.toggle('disabled',!ok); E.files.disabled=!ok; E.folder.disabled=!ok; E.dropText.textContent=ok?'اسحب الملفات هنا أو اخترها':'اتصل بجهاز آخر أولًا'; }
+  function bytes(n){ if(!n)return'0 B'; const u=['B','KB','MB','GB','TB'],i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),u.length-1); return (n/1024**i).toFixed(i?2:0)+' '+u[i]; }
+  function sendSignal(m){ if(S.socket?.readyState===WebSocket.OPEN) S.socket.send(JSON.stringify(m)); }
+
+  function createPeer(role){
+    const pc=new RTCPeerConnection(RTC_CONFIG); S.peer=pc;
+    pc.onicecandidate=e=>{ if(e.candidate) sendSignal({type:'ice-candidate',candidate:e.candidate}); };
+    pc.onconnectionstatechange=()=>{ if(pc.connectionState==='connected')status('connected','متصل'); if(['failed','disconnected','closed'].includes(pc.connectionState)){status('error','منقطع');enableFiles(false);} };
+    if(role==='host') setupChannel(pc.createDataChannel('file-transfer',{ordered:true})); else pc.ondatachannel=e=>setupChannel(e.channel);
+    return pc;
+  }
+  function setupChannel(ch){
+    S.channel=ch; ch.binaryType='arraybuffer'; ch.bufferedAmountLowThreshold=LOW;
+    ch.onopen=()=>{ clearError(); status('connected','متصل'); show(E.connected); enableFiles(true); };
+    ch.onclose=()=>{status('error','منقطع');enableFiles(false)};
+    ch.onerror=()=>fail('حدث خطأ داخل قناة النقل.');
+    ch.onmessage=onChannelMessage;
+    ch.onbufferedamountlow=()=>S.outgoing.forEach(t=>{if(!t.paused&&!t.waiting&&!t.sending)sendNext(t.id)});
+  }
+  function openSocket(role){
+    return new Promise((resolve,reject)=>{
+      const ws=new WebSocket(WS_URL); S.socket=ws;
+      ws.onopen=()=>{createPeer(role);resolve(ws)};
+      ws.onerror=()=>reject(new Error('تعذر الاتصال بخادم الإشارات.'));
+      ws.onmessage=e=>{try{onSignal(JSON.parse(e.data))}catch(err){fail(err.message)}};
+      ws.onclose=()=>{if(S.channel?.readyState!=='open')status('error','منقطع')};
+    });
+  }
+  async function flush(){ if(!S.peer?.remoteDescription)return; for(const c of S.pending)await S.peer.addIceCandidate(c); S.pending=[]; }
+  async function onSignal(m){
+    if(m.type==='room-created'){
+      const u=new URL(location.href);u.searchParams.set('room',m.roomId);u.hash='';E.joinUrl.textContent=u.toString();
+      await QRCode.toCanvas(E.qr,u.toString(),{width:240,margin:1,errorCorrectionLevel:'M'});show(E.host);status('connecting','في انتظار الهاتف');return;
+    }
+    if(m.type==='room-joined'){status('connecting','في انتظار عرض الكمبيوتر');return}
+    if(m.type==='guest-ready'){const offer=await S.peer.createOffer();await S.peer.setLocalDescription(offer);sendSignal({type:'offer',description:S.peer.localDescription});status('connecting','جاري الاتصال');return}
+    if(m.type==='offer'){await S.peer.setRemoteDescription(m.description);await flush();const answer=await S.peer.createAnswer();await S.peer.setLocalDescription(answer);sendSignal({type:'answer',description:S.peer.localDescription});return}
+    if(m.type==='answer'){await S.peer.setRemoteDescription(m.description);await flush();return}
+    if(m.type==='ice-candidate'){if(S.peer.remoteDescription)await S.peer.addIceCandidate(m.candidate);else S.pending.push(m.candidate);return}
+    if(m.type==='peer-disconnected'||m.type==='room-closed'){status('error','الجهاز الآخر غير متصل');enableFiles(false);return}
+    if(m.type==='room-expired')throw new Error('انتهت صلاحية رابط الجلسة.');
+    if(m.type==='error')throw new Error(m.message||'خطأ في خادم الإشارات.');
+  }
+  async function startHost(){try{clearError();S.role='host';show(E.host);status('connecting','إنشاء غرفة');const ws=await openSocket('host');ws.send(JSON.stringify({type:'create-room'}));}catch(e){show(E.idle);fail(e.message)}}
+  async function join(room){try{clearError();S.role='guest';show(E.joining);status('connecting','الانضمام');const ws=await openSocket('guest');ws.send(JSON.stringify({type:'join-room',roomId:room}));}catch(e){fail(e.message)}}
+  function disconnect(){try{sendSignal({type:'close-room'})}catch{};S.outgoing.forEach(t=>t.canceled=true);S.outgoing.clear();S.incoming.clear();try{S.channel?.close()}catch{}try{S.peer?.close()}catch{}try{S.socket?.close()}catch{}S.channel=S.peer=S.socket=null;S.pending=[];enableFiles(false);status('','جاهز');show(E.idle);const u=new URL(location.href);u.searchParams.delete('room');history.replaceState({},'',u)}
+
+  function pack(fileId,index,buffer){const h=new TextEncoder().encode(JSON.stringify({fileId,index})),out=new ArrayBuffer(2+h.length+buffer.byteLength),v=new DataView(out),b=new Uint8Array(out);v.setUint16(0,h.length);b.set(h,2);b.set(new Uint8Array(buffer),2+h.length);return out}
+  function unpack(buffer){if(!(buffer instanceof ArrayBuffer)||buffer.byteLength<3)return null;const v=new DataView(buffer),n=v.getUint16(0);if(2+n>buffer.byteLength)return null;try{const h=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,2,n)));return{fileId:h.fileId,index:h.index,data:buffer.slice(2+n)}}catch{return null}}
+
+  function addView(t){E.empty.classList.add('hidden');const el=document.createElement('div');el.className='item';el.id='t-'+t.id;el.innerHTML='<div class="row"><div class="name"><\/div><div class="size"><\/div><\/div><div class="row meta"><span class="state"><\/span><span class="count"><\/span><\/div><div class="bar"><div class="fill"><\/div><\/div><div class="tools"><\/div>';el.querySelector('.name').textContent=(t.direction==='upload'?'⬆ ':'⬇ ')+t.filename;el.querySelector('.size').textContent=bytes(t.size);E.queue.prepend(el);S.transfers.set(t.id,t);update(t.id)}
+  function update(fileId,patch={}){const t=S.transfers.get(fileId);if(!t)return;Object.assign(t,patch);const el=$('t-'+fileId);if(!el)return;const p=t.size?Math.min(100,t.transferred/t.size*100):0,n={waiting:'ينتظر موافقة الطرف الآخر',transferring:'جاري النقل',paused:'متوقف مؤقتًا',saving:'جاري الحفظ',completed:'مكتمل',canceled:'ملغي',failed:'فشل'};const st=el.querySelector('.state');st.textContent=n[t.status]||t.status;st.className='state '+(t.status==='completed'?'good':t.status==='failed'?'bad':t.status==='waiting'?'warn':'');el.querySelector('.count').textContent=bytes(t.transferred)+' / '+bytes(t.size);el.querySelector('.fill').style.width=p+'%';const tools=el.querySelector('.tools');tools.innerHTML='';if(t.direction==='upload'&&t.status==='transferring'){const b=document.createElement('button');b.textContent='إيقاف مؤقت';b.onclick=()=>{const x=S.outgoing.get(fileId);if(x){x.paused=true;update(fileId,{status:'paused'})}};tools.appendChild(b)}if(t.direction==='upload'&&t.status==='paused'){const b=document.createElement('button');b.textContent='استكمال';b.onclick=()=>{const x=S.outgoing.get(fileId);if(x){x.paused=false;update(fileId,{status:'transferring'});sendNext(fileId)}};tools.appendChild(b)}if(![\"completed\",\"canceled\",\"failed\"].includes(t.status)){const b=document.createElement('button');b.textContent='إلغاء';b.onclick=()=>cancelFile(fileId);tools.appendChild(b)}}
+  function cancelFile(fileId){const o=S.outgoing.get(fileId);if(o)o.canceled=true;S.outgoing.delete(fileId);S.incoming.delete(fileId);if(S.channel?.readyState==='open')S.channel.send(JSON.stringify({type:'cancel',fileId}));update(fileId,{status:'canceled'})}
+  function addFiles(list){if(S.channel?.readyState!=='open')return fail('قناة النقل غير متصلة.');[...list].forEach(file=>{if(!file||file.size===0)return;const fileId=id(),total=Math.ceil(file.size/CHUNK),filename=file.webkitRelativePath||file.name;addView({id:fileId,filename,size:file.size,transferred:0,status:'waiting',direction:'upload'});S.outgoing.set(fileId,{id:fileId,file,current:0,total,bytes:0,paused:false,canceled:false,waiting:true,sending:false});S.channel.send(JSON.stringify({type:'meta',fileId,filename,mimeType:file.type||'application/octet-stream',size:file.size,chunkSize:CHUNK,totalChunks:total}))})}
+  async function sendNext(fileId){const t=S.outgoing.get(fileId),ch=S.channel;if(!t||t.paused||t.canceled||t.waiting||t.sending)return;if(!ch||ch.readyState!=='open')return update(fileId,{status:'failed'});if(t.current>=t.total){ch.send(JSON.stringify({type:'file-complete',fileId}));return update(fileId,{status:'waiting'})}if(ch.bufferedAmount>HIGH)return;t.sending=true;try{const start=t.current*CHUNK,end=Math.min(start+CHUNK,t.file.size),buf=await t.file.slice(start,end).arrayBuffer();ch.send(pack(fileId,t.current,buf));t.current++;t.bytes+=buf.byteLength;t.sending=false;update(fileId,{status:'transferring',transferred:t.bytes});if(!t.paused&&!t.canceled&&ch.bufferedAmount<=HIGH)setTimeout(()=>sendNext(fileId),0)}catch(e){t.sending=false;console.error(e);update(fileId,{status:'failed'})}}
+  function onChannelMessage(e){if(typeof e.data==='string'){try{control(JSON.parse(e.data))}catch{}return}const c=unpack(e.data);if(!c)return;const t=S.incoming.get(c.fileId);if(!t||t.canceled)return;t.chunks.set(c.index,c.data);t.received+=c.data.byteLength;update(c.fileId,{status:'transferring',transferred:t.received})}
+  function control(m){if(m.type==='meta'){addView({id:m.fileId,filename:m.filename,size:m.size,transferred:0,status:'transferring',direction:'download'});S.incoming.set(m.fileId,{meta:m,chunks:new Map(),received:0,canceled:false});S.channel.send(JSON.stringify({type:'ready',fileId:m.fileId}));return}if(m.type==='ready'){const t=S.outgoing.get(m.fileId);if(t){t.waiting=false;update(m.fileId,{status:'transferring'});sendNext(m.fileId)}return}if(m.type==='file-complete'){save(m.fileId);return}if(m.type==='complete-ack'){S.outgoing.delete(m.fileId);update(m.fileId,{status:'completed'});return}if(m.type==='cancel'){const o=S.outgoing.get(m.fileId);if(o)o.canceled=true;S.outgoing.delete(m.fileId);S.incoming.delete(m.fileId);update(m.fileId,{status:'canceled'})}}
+  function save(fileId){const t=S.incoming.get(fileId);if(!t)return;update(fileId,{status:'saving'});const parts=[];for(let i=0;i<t.meta.totalChunks;i++){const p=t.chunks.get(i);if(!p)return update(fileId,{status:'failed'});parts.push(p)}const blob=new Blob(parts,{type:t.meta.mimeType||'application/octet-stream'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=t.meta.filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);update(fileId,{status:'completed',transferred:t.meta.size});S.incoming.delete(fileId);S.channel.send(JSON.stringify({type:'complete-ack',fileId}))}
+
+  E.start.onclick=startHost; E.cancel.onclick=disconnect; E.disconnect.onclick=disconnect; E.copy.onclick=async()=>{try{await navigator.clipboard.writeText(E.joinUrl.textContent);E.copy.textContent='تم النسخ';setTimeout(()=>E.copy.textContent='نسخ الرابط',1200)}catch{fail('تعذر نسخ الرابط')}};
+  E.files.onclick=()=>E.fileInput.click(); E.folder.onclick=()=>E.folderInput.click(); E.fileInput.onchange=()=>{addFiles(E.fileInput.files);E.fileInput.value=''}; E.folderInput.onchange=()=>{addFiles(E.folderInput.files);E.folderInput.value=''};
+  E.drop.ondragover=e=>{e.preventDefault();if(S.channel?.readyState==='open')E.drop.classList.add('drag')}; E.drop.ondragleave=()=>E.drop.classList.remove('drag'); E.drop.ondrop=e=>{e.preventDefault();E.drop.classList.remove('drag');if(S.channel?.readyState==='open')addFiles(e.dataTransfer.files)};
+  enableFiles(false); status('','جاهز'); const room=new URLSearchParams(location.search).get('room'); room?join(room):show(E.idle);
+})();
+</script>
+</body>
+</html>
