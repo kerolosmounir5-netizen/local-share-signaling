@@ -14,6 +14,9 @@ const io = socketIO(server, {
 
 const PORT = process.env.PORT || 3000;
 
+// Track rooms
+const rooms = new Map();
+
 // Middleware
 app.use(express.static('public'));
 app.use(express.json());
@@ -21,6 +24,13 @@ app.use(express.json());
 // Routes
 app.get('/', (req, res) => {
   res.send('Signaling server is running');
+});
+
+app.get("/health", (request, response) => {
+  response.status(200).json({
+    status: "ok",
+    rooms: rooms.size
+  });
 });
 
 // Socket.IO events
